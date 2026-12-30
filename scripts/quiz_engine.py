@@ -17,7 +17,7 @@ OPT_COL = [(70, 110, 230), (220, 70, 150), (240, 140, 40)]
 GREEN = (40, 190, 110)
 
 def rotate_opts(key, i, opts, ans):
-    r = (i + len(key)) % 3
+    r = (i * 2 + sum(map(ord, key)) + i * i) % 3
     o = opts[-r:] + opts[:-r] if r else list(opts)
     return o, (ans + r) % 3
 
