@@ -222,7 +222,7 @@ class R:
             ct = qt - c0
             if ct >= 0:
                 rem = max(0, COUNT - ct); num = int(math.ceil(rem)) if rem > 0 else 0
-                cx, cy2, r = W / 2, 1510, 95
+                cx, cy2, r = W / 2, 1545, 92
                 d.ellipse((cx - r, cy2 - r, cx + r, cy2 + r), fill=(20, 18, 30), outline=(255, 255, 255), width=6)
                 d.arc((cx - r + 10, cy2 - r + 10, cx + r - 10, cy2 + r - 10), -90, -90 + 360 * (rem / COUNT), fill=(255, 214, 80), width=14)
                 if num: ctext(d, cy2 - 62, str(num), font(F9, 110), (255, 255, 255))
