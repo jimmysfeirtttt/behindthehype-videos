@@ -5,9 +5,11 @@ import numpy as np, cv2, json, math, sys, os, subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
-TL = json.load(open('purple_tl.json'))
-SHOTDIR = 'shots'
-FONT = '/home/claude/fonts/Montserrat-800.ttf'
+STORY = os.environ.get('STORY', 'purple')
+ROOT = os.environ.get('BTH_ROOT', '/home/claude')
+TL = json.load(open(f'{STORY}_tl.json'))
+SHOTDIR = 'shots' if STORY == 'purple' else f'shots_{STORY}'
+FONT = ROOT + '/fonts/Montserrat-800.ttf'
 
 # per-image look: light colour, sweep, particles, closeup centre (x,y in 0..1), ripple regions (x0,y0,x1,y1,amp,speed)
 LOOK = {
@@ -24,6 +26,9 @@ LOOK = {
  'P11': dict(light=(.55, .8, 1.0), fx=['fog', 'sun'], close=(.55, .5), z=1.6, ripple=[(0, .74, 1, 1, 3, 1.4)]),
  'P12': dict(light=(.55, .8, 1.0), fx=['sun'], close=(.87, .37), z=2.6, ripple=[(0, .55, .5, 1, 3, 1.2), (.8, .3, .95, .42, 4, 3.0)]),
 }
+
+if STORY != 'purple':
+    import importlib; LOOK = importlib.import_module(f'{STORY}_script').LOOK
 
 def ease(x): return x * x * (3 - 2 * x)
 
@@ -198,7 +203,7 @@ def render_shot(i):
     dur = sh['dur']; n = int(round(dur * FPS))
     split = dur > 2.6 and sh['cam'] not in ('outro',)
     cut = dur * .52
-    out = f'seg_{sh["id"]}.mp4'; tmp = out + '.tmp.mp4'
+    out = f'seg_{STORY}_{sh["id"]}.mp4'; tmp = out + '.tmp.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
                           '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
     for k in range(n):
