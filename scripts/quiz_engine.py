@@ -17,7 +17,7 @@ OPT_COL = [(70, 110, 230), (220, 70, 150), (240, 140, 40)]
 GREEN = (40, 190, 110)
 
 def rotate_opts(key, i, opts, ans):
-    import random; r = random.Random(f"{key}-{i}-bth").randrange(3)
+    import random; pos = [0, 0, 1, 1, 2, 2]; random.Random(key + "bth").shuffle(pos); r = pos[i % 6]
     o = opts[-r:] + opts[:-r] if r else list(opts)
     return o, (ans + r) % 3
 
