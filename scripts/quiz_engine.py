@@ -212,7 +212,7 @@ class R:
             rr(d, (xs, y, xs + ww, y + hh), 70, col, (255, 255, 255), 5)
             d.ellipse((xs + 22, y + 22, xs + 118, y + 118), fill=(255, 255, 255))
             ctext(d, y + 34, 'ABC'[j], font(F9, 60), col, x=xs + 70 - d.textlength('ABC'[j], font=font(F9, 60)) / 2)
-            fo = fit(d, o, F8, 58, ww - 190)
+            fo = fit(d, o, F8, 58, ww - 290)
             d.text((xs + 150, y + hh / 2 - fo.size * .62), o, font=fo, fill=(255, 255, 255), stroke_width=2, stroke_fill=(20, 15, 30))
             if reveal and j == ans:
                 d.text((xs + ww - 110, y + 22), '✓', font=font('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 90) if os.path.exists('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf') else font(F9, 80), fill=(255, 255, 255))
