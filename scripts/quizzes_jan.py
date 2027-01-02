@@ -170,3 +170,11 @@ QUIZZES.update({
        ("Sunday in winter means...", "A winter Sunday means...", ["Family lunch for 4 hours", "Sleeping alone", "Gym"], 0, "Family lunch for four hours!", "Then coffee. Then fruit. Then dinner.")],
    outro=("Six out of six? You survived a real Lebanese winter!", "Comment your result and send this to who hates the cold!")),
 })
+
+# hooks (first spoken line + big intro text)
+QUIZZES['pv1']['hook'] = "If you can't finish these, you're not really Lebanese."
+QUIZZES['pv2']['hook'] = 'Only real Lebanese can finish all 6 of these.'
+QUIZZES['ex1']['hook'] = 'Lebanese people never mean what they say. Prove it.'
+QUIZZES['ex2']['hook'] = 'Arabs will get these. Lebanese will get ALL of them.'
+QUIZZES['pt1']['hook'] = "If your dad does all 6 of these, he's 100% Lebanese."
+QUIZZES['pt2']['hook'] = 'Lebanese people in winter are a different species.'

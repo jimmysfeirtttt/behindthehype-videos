@@ -30,7 +30,7 @@ def make_vo(key):
     def say(txt, speed=1.12):
         s, _ = k.create(txt, voice='af_heart', speed=speed, lang='en-us'); return s.astype(np.float32)
     segs = []  # (name, audio, extra_silence_after)
-    segs.append(('intro', np.concatenate([say(Q['intro'][0], 1.08), np.zeros(int(SR * .15), np.float32), say(Q['intro'][1])]), .35))
+    segs.append(('intro', np.concatenate([say(Q.get('hook', Q['intro'][0]), 1.08), np.zeros(int(SR * .15), np.float32), say(Q['intro'][1])]), .35))
     for i, q in enumerate(Q['qs']):
         segs.append((f'q{i}', say(q[1]), COUNT + .15))
         segs.append((f'r{i}', np.concatenate([say(q[4], 1.1), np.zeros(int(SR * .12), np.float32), say(q[5], 1.15)]), .45))
@@ -184,7 +184,13 @@ class R:
             bw_ = d.textlength(b, font=f2) + 70
             rr(d, ((W - bw_) / 2, y0 + 150, (W + bw_) / 2, y0 + 150 + 120), 30, self.col + (255,))
             ctext(d, y0 + 160, b, f2, (255, 255, 255), 6)
-        ctext(d, y0 + 330, '6 QUESTIONS · NO GOOGLING', font(F8, 44), (235, 235, 245), 5)
+        hook = self.Q.get('hook')
+        if hook:
+            fh = font(F9, 58)
+            for j, ln in enumerate(wrap(d, hook.upper(), fh, 900)):
+                ctext(d, y0 + 320 + j * 72, ln, fh, (255, 246, 210), 6)
+        else:
+            ctext(d, y0 + 330, '6 QUESTIONS · NO GOOGLING', font(F8, 44), (235, 235, 245), 5)
         ctext(d, 200, 'BEHIND THE HYPE', font(F8, 34), (220, 220, 230), 4)
         return im
 
