@@ -44,13 +44,38 @@ def make_vo(key):
         tl.append(dict(name=name, start=t, speech=len(a) / SR, end=t + len(a) / SR + gap))
         audio += [a, np.zeros(int(SR * gap), np.float32)]; t = tl[-1]['end']
     vo = np.concatenate(audio)
-    # music bed + sfx
+    # music bed: upbeat loop, kept at least 15 dB under the voice
     N = len(vo); tt = np.arange(N) / SR
-    pad = np.zeros(N)
-    for f, a in [(130.8, .4), (164.8, .3), (196, .25), (261.6, .12)]:
-        pad += a * np.sin(2 * np.pi * f * tt) * (0.7 + 0.3 * np.sin(tt * 1.7 + f))
-    beat = (np.sin(2 * np.pi * 2.0 * tt) > .97).astype(float) * np.sin(2 * np.pi * 60 * tt)
-    music = (pad * .035 + beat * .05) * np.minimum(1, tt / 1.5) * np.minimum(1, (tt[-1] - tt) / 1.5)
+    bpm = 112.0; beat = 60 / bpm
+    music = np.zeros(N)
+    prog = [(220.0, 277.2, 329.6), (174.6, 220.0, 261.6), (261.6, 329.6, 392.0), (196.0, 246.9, 293.7)]
+    def env(n, a, d):
+        x = np.arange(n) / SR; return np.minimum(1, x / a) * np.exp(-x / d)
+    nb = int(tt[-1] / beat) + 1
+    for b in range(nb):
+        i0 = int(b * beat * SR)
+        if i0 >= N: break
+        ch = prog[(b // 8) % 4]
+        # kick on every beat
+        n = int(.25 * SR); x = np.arange(n) / SR
+        k = np.sin(2 * np.pi * (55 + 90 * np.exp(-x * 30)) * x) * np.exp(-x * 12)
+        m = min(n, N - i0); music[i0:i0 + m] += .9 * k[:m]
+        # offbeat hat
+        h0 = i0 + int(beat / 2 * SR); n = int(.05 * SR)
+        if h0 + n < N: music[h0:h0 + n] += .12 * np.random.default_rng(b).standard_normal(n) * env(n, .001, .012)
+        # bass pluck
+        n = int(beat * SR); x = np.arange(n) / SR
+        bs = np.sin(2 * np.pi * ch[0] / 2 * x) * env(n, .005, .18)
+        m = min(n, N - i0); music[i0:i0 + m] += .35 * bs[:m]
+        # chord stab on beats 2 and 4
+        if b % 2 == 1:
+            n = int(.3 * SR); x = np.arange(n) / SR
+            st = sum(np.sin(2 * np.pi * f * x) + .3 * np.sin(4 * np.pi * f * x) for f in ch) * env(n, .004, .09)
+            m = min(n, N - i0); music[i0:i0 + m] += .12 * st[:m]
+    fade = np.minimum(1, tt / 1.0) * np.minimum(1, (tt[-1] - tt) / 1.5)
+    music *= fade
+    def rms(a): return np.sqrt(np.mean(a[np.abs(a) > 1e-4] ** 2)) if np.any(np.abs(a) > 1e-4) else 1e-9
+    music *= (rms(vo) / rms(music)) * 10 ** (-17 / 20)
     fx = np.zeros(N)
     rng = np.random.default_rng(2)
     def add(at, sig):
